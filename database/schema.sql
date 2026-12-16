@@ -13,7 +13,7 @@ CREATE TABLE users (
     username      VARCHAR(50)  NOT NULL UNIQUE,
     password_hash CHAR(64)     NOT NULL,          -- SHA-256 as 64 hex chars
     full_name     VARCHAR(100) NOT NULL,
-    email         VARCHAR(100) UNIQUE,
+    email         VARCHAR(100) NOT NULL UNIQUE,
     role          ENUM('STUDENT','INSTRUCTOR','ADMIN') NOT NULL
 );
 
@@ -65,14 +65,6 @@ CREATE TABLE grades (
     grade         DECIMAL(5,2) NOT NULL CHECK (grade BETWEEN 0 AND 100),
     remarks       VARCHAR(200),
     FOREIGN KEY (enrollment_id) REFERENCES enrollments(enrollment_id) ON DELETE CASCADE
-);
-
--- ---------- 7) BONUS: audit log of admin actions ----------
-CREATE TABLE audit_log (
-    log_id     INT AUTO_INCREMENT PRIMARY KEY,
-    user_id    INT,
-    action     VARCHAR(255) NOT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- =====================================================================

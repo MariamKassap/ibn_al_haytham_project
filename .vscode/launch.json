@@ -5,20 +5,20 @@
             "type": "java",
             "name": "1) Run Server",
             "request": "launch",
-            "mainClass": "server.ServerMain",
+            "mainClass": "server.Server",
             "cwd": "${workspaceFolder}"
         },
         {
             "type": "java",
             "name": "2) Run Client (JavaFX)",
             "request": "launch",
-            "mainClass": "client.ClientMain",
+            "mainClass": "client.LoginController",
             "cwd": "${workspaceFolder}",
             "vmArgs": "--module-path \"C:/Users/Tweety/openjfx-27.0.1_windows-x64_bin-sdk/javafx-sdk-27.0.1/lib\" --add-modules javafx.controls --enable-native-access=javafx.graphics"
         },
         {
             "type": "java",
-            "name": "3) Last-seat concurrency test",
+            "name": "3) Last-seat test",
             "request": "launch",
             "mainClass": "test.LastSeatTest",
             "cwd": "${workspaceFolder}"

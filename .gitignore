@@ -1,0 +1,12 @@
+# compiled files (run.ps1 makes them again)
+bin/
+*.class
+
+# each person keeps their own MySQL password here (copy db.properties.example)
+db.properties
+
+# local backup of the first version (it is on the first-version branch)
+old_version_backup.zip
+
+# a local clone of the old version (it is on the first-version branch)
+big-old-complex-project/

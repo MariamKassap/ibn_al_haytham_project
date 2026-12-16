@@ -4,107 +4,70 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.Socket;
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicInteger;
 
-import common.Protocol;
-import common.Request;
-import common.Response;
-
-/**
- * Proves the "last seat" protection works.
- *
- * 1) As admin: create a course with capacity 1 and 10 new students.
- * 2) 10 threads, each a separate client, log in and wait at a "starting gate" (CountDownLatch).
- * 3) Open the gate: all 10 send REGISTER_COURSE at the same moment.
- * 4) Exactly ONE must succeed. Then everything is cleaned up.
- *
- * Run the server first.
+/*
+ * Proves that two students can't take the last seat.
+ * Creates a course with ONLY 1 seat and 10 students, then 10 threads
+ * (10 clients) press "Register" at the same moment. Only 1 must succeed.
+ * The server must be running first.
  */
 public class LastSeatTest {
-    private static final int STUDENTS = 10;
+    static int successCount = 0;
+
+    // a tiny client: one socket per user
+    static String send(DataOutputStream out, DataInputStream in, String request) throws IOException {
+        out.writeUTF(request);
+        return in.readUTF();
+    }
 
     public static void main(String[] args) throws Exception {
-        String tag = "t" + (System.currentTimeMillis() % 100000);
-        try (Client admin = new Client()) {
-            admin.ok(new Request(Protocol.LOGIN, "admin", "1234"));
+        String tag = "test" + (System.currentTimeMillis() % 100000);
 
-            // --- setup ---
-            admin.ok(new Request(Protocol.ADD_COURSE, "LastSeat-" + tag, "test", "Test", "", "1", ""));
-            String courseId = find(admin.ok(new Request(Protocol.GET_COURSES, "LastSeat-" + tag)).getRows(), 1, "LastSeat-" + tag);
-            for (int i = 0; i < STUDENTS; i++) {
-                admin.ok(new Request(Protocol.ADD_USER, tag + "_" + i, "1234", "Test Student " + i, "", "STUDENT", "Test", "1"));
-            }
-            System.out.println("Course #" + courseId + " (capacity 1) and " + STUDENTS + " students created.");
+        // 1) admin creates the course and 10 students
+        Socket adminSocket = new Socket("localhost", 5050);
+        DataOutputStream aOut = new DataOutputStream(adminSocket.getOutputStream());
+        DataInputStream aIn = new DataInputStream(adminSocket.getInputStream());
+        send(aOut, aIn, "LOGIN;admin;1234");
+        send(aOut, aIn, "ADD_COURSE;" + tag + ";test;Test;;1;0");
+        String courseId = send(aOut, aIn, "GET_COURSES;" + tag).split("\n")[1].split(";")[0];
+        for (int i = 0; i < 10; i++) {
+            send(aOut, aIn, "ADD_STUDENT;" + tag + "_" + i + ";1234;Test Student " + i + ";" + tag + i + "@test.com;Test;1");
+        }
+        System.out.println("Course " + courseId + " has 1 seat. 10 students will try to register at the same time...\n");
 
-            // --- the race ---
-            CountDownLatch ready = new CountDownLatch(STUDENTS);
-            CountDownLatch gate = new CountDownLatch(1);
-            AtomicInteger successes = new AtomicInteger();   // thread-safe counter
-            ExecutorService pool = Executors.newFixedThreadPool(STUDENTS);
-
-            for (int i = 0; i < STUDENTS; i++) {
-                final String username = tag + "_" + i;
-                pool.execute(() -> {
-                    try (Client c = new Client()) {
-                        c.ok(new Request(Protocol.LOGIN, username, "1234"));
-                        ready.countDown();
-                        gate.await();                              // everybody waits here...
-                        Response r = c.send(new Request(Protocol.REGISTER_COURSE, courseId));
-                        System.out.println(username + ": " + (r.isOk() ? "OK  " : "FAIL") + " - " + r.getMessage());
-                        if (r.isOk()) successes.incrementAndGet();
-                    } catch (Exception e) {
-                        System.out.println(username + ": exception " + e.getMessage());
+        // 2) 10 threads register at the same time
+        Thread[] threads = new Thread[10];
+        for (int i = 0; i < 10; i++) {
+            String username = tag + "_" + i;
+            threads[i] = new Thread(() -> {
+                try (Socket s = new Socket("localhost", 5050)) {
+                    DataOutputStream out = new DataOutputStream(s.getOutputStream());
+                    DataInputStream in = new DataInputStream(s.getInputStream());
+                    send(out, in, "LOGIN;" + username + ";1234");
+                    String reply = send(out, in, "REGISTER_COURSE;" + courseId);
+                    System.out.println(username + " -> " + reply);
+                    if (reply.startsWith("OK")) {
+                        synchronized (LastSeatTest.class) { successCount++; }
                     }
-                });
-            }
-            ready.await();
-            gate.countDown();                                       // ...GO!
-            pool.shutdown();
-            pool.awaitTermination(30, java.util.concurrent.TimeUnit.SECONDS);
-
-            System.out.println();
-            System.out.println(successes.get() == 1
-                    ? "PASS: exactly 1 of " + STUDENTS + " students got the last seat."
-                    : "FAIL: " + successes.get() + " students registered in a course of capacity 1!");
-
-            // --- cleanup ---
-            admin.ok(new Request(Protocol.DELETE_COURSE, courseId));
-            for (String[] u : admin.ok(new Request(Protocol.LIST_USERS, "STUDENT")).getRows()) {
-                if (u[1].startsWith(tag + "_")) admin.ok(new Request(Protocol.DELETE_USER, u[0]));
-            }
-            System.out.println("Test data removed.");
+                } catch (IOException e) {
+                    System.out.println(username + " -> error " + e.getMessage());
+                }
+            });
         }
-    }
+        for (Thread t : threads) t.start();
+        for (Thread t : threads) t.join();   // wait for all of them
 
-    private static String find(List<String[]> rows, int col, String value) {
-        for (String[] r : rows) if (r[col].equals(value)) return r[0];
-        throw new IllegalStateException(value + " not found");
-    }
+        System.out.println();
+        if (successCount == 1) System.out.println("PASS: only 1 student got the last seat");
+        else System.out.println("FAIL: " + successCount + " students got the seat!");
 
-    /** Minimal client: one socket per simulated user. */
-    private static class Client implements AutoCloseable {
-        private final Socket socket = new Socket("localhost", Protocol.DEFAULT_PORT);
-        private final DataInputStream in = new DataInputStream(socket.getInputStream());
-        private final DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-
-        Client() throws IOException {}
-
-        Response send(Request r) throws IOException {
-            r.writeTo(out);
-            return Response.readFrom(in);
+        // 3) clean up the test data
+        send(aOut, aIn, "DELETE_COURSE;" + courseId);
+        for (String line : send(aOut, aIn, "GET_STUDENTS").split("\n")) {
+            String[] p = line.split(";");
+            if (p.length > 1 && p[1].startsWith(tag + "_")) send(aOut, aIn, "DELETE_USER;" + p[0]);
         }
-
-        Response ok(Request r) throws IOException {
-            Response res = send(r);
-            if (!res.isOk()) throw new IllegalStateException(r.getCommand() + " failed: " + res.getMessage());
-            return res;
-        }
-
-        @Override
-        public void close() throws IOException { socket.close(); }
+        adminSocket.close();
+        System.out.println("Test data deleted");
     }
 }

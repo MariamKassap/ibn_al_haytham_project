@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smart University Management System - Project Explanation</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm 15mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; line-height: 1.5; color: #1d2733; margin: 0; }
+  h1 { font-size: 20pt; color: #1f4e79; margin: 0 0 6px; border-bottom: 3px solid #1f4e79; padding-bottom: 6px; page-break-before: always; }
+  h1.first { page-break-before: avoid; }
+  h2 { font-size: 13.5pt; color: #1f4e79; margin: 18px 0 6px; page-break-after: avoid; }
+  h3 { font-size: 11.5pt; color: #2b5d8a; margin: 14px 0 4px; page-break-after: avoid; }
+  p { margin: 5px 0; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.3pt; background: #eef2f7; padding: 0 3px; border-radius: 3px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; line-height: 1.38; background: #f4f6f9; border: 1px solid #d5dce5; border-left: 4px solid #1f4e79; border-radius: 4px; padding: 8px 10px; margin: 6px 0 10px; white-space: pre-wrap; page-break-inside: avoid; }
+  pre code { background: none; padding: 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.6pt; page-break-inside: auto; }
+  tr { page-break-inside: avoid; }
+  th { background: #1f4e79; color: #fff; text-align: left; padding: 5px 7px; font-weight: 600; }
+  td { border-bottom: 1px solid #dfe5ec; padding: 5px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .req { background: #fff8e6; border: 1px solid #f0d58c; border-left: 4px solid #e0a800; border-radius: 4px; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .req b.tag { color: #9a6b00; }
+  .how { background: #eef7ef; border: 1px solid #b9dcbc; border-left: 4px solid #2e7d32; border-radius: 4px; padding: 6px 10px; margin: 8px 0; page-break-inside: avoid; }
+  .how b.tag { color: #2e7d32; }
+  .note { background: #eef3fb; border-left: 4px solid #1f4e79; padding: 6px 10px; margin: 8px 0; border-radius: 4px; }
+  .ok { color: #2e7d32; font-weight: 700; }
+  .todo { color: #b26a00; font-weight: 700; }
+  .cover { height: 250mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .cover .t1 { font-size: 30pt; font-weight: 700; color: #1f4e79; line-height: 1.2; }
+  .cover .t2 { font-size: 14pt; color: #4a5a6b; margin-top: 10px; }
+  .cover .t3 { font-size: 12pt; margin-top: 40px; color: #1d2733; }
+  .cover .bar { width: 120px; height: 5px; background: #1f4e79; margin: 22px auto; border-radius: 3px; }
+  .cover .ar { font-size: 15pt; margin-top: 30px; color: #1f4e79; direction: rtl; }
+  .toc { margin-top: 10px; }
+  .toc div { padding: 3px 0; border-bottom: 1px dotted #c8d1db; }
+  .small { font-size: 9pt; color: #5a6878; }
+  ol, ul { margin: 4px 0 8px 20px; padding: 0; }
+  li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<div class="cover">
+  <div class="t1">Smart University<br>Management System</div>
+  <div class="bar"></div>
+  <div class="t2">Java Integrated Project &mdash; Programming 3 (OOP)</div>
+  <div class="t2">GUI &bull; Database &bull; Networking &bull; Multithreading</div>
+  <div class="t3"><b>Project Explanation:</b> structure, every requirement, and how it is implemented</div>
+  <div class="ar">شرح المشروع: الهيكل، كل متطلب، واتعمل إزاي في الكود</div>
+  <div class="t3 small">JavaFX client &harr; TCP sockets &harr; Java server (thread pool) &harr; JDBC &harr; MySQL</div>
+</div>
+
+<!-- ======================= CONTENTS ======================= -->
+<h1>Contents</h1>
+<div class="toc">
+  <div>1. Project overview (what the specification asks for)</div>
+  <div>2. The big picture &mdash; system architecture</div>
+  <div>3. Project folder structure</div>
+  <div>4. Database &mdash; <code>database/schema.sql</code> (Spec &sect;6)</div>
+  <div>5. The contract &mdash; <code>src/common/</code> (Spec &sect;7)</div>
+  <div>6. The server &mdash; <code>src/server/</code> (Spec &sect;7, &sect;8)</div>
+  <div>7. JDBC layer &mdash; <code>src/server/db/</code> (Spec &sect;6, &sect;8)</div>
+  <div>8. JavaFX client &mdash; <code>src/client/</code> (Spec &sect;5, &sect;8)</div>
+  <div>9. Roles and features (Spec &sect;4)</div>
+  <div>10. One click end-to-end &mdash; the registration use case (Spec &sect;9)</div>
+  <div>11. Bonus features (Spec &sect;10)</div>
+  <div>12. Team organization &mdash; splitting the work on 4 (Spec &sect;11)</div>
+  <div>13. Testing and verified results</div>
+  <div>14. Full requirements checklist</div>
+  <div>15. How to run the project &amp; suggested reading order</div>
+</div>
+
+<!-- ======================= 1 ======================= -->
+<h1>1. Project overview</h1>
+<div class="req"><b class="tag">Specification &sect;1:</b> Develop a Smart University Management System using Java. Students, instructors, and administrators interact through a graphical user interface. A Java client communicates with a separate Java server over a network, while the server stores and retrieves information from a relational database.</div>
+
+<p>In simple words: it is a mini student portal (like the Ibn Al-Haytham site). Three kinds of users log in and each sees a different dashboard:</p>
+<table>
+  <tr><th style="width:18%">Role</th><th>What they can do</th></tr>
+  <tr><td><b>Student</b></td><td>Log in/out, view and edit profile, browse courses, register for or drop a course, see registered courses and grades</td></tr>
+  <tr><td><b>Instructor</b></td><td>See assigned courses and enrolled students, enter or update grades</td></tr>
+  <tr><td><b>Admin</b></td><td>Create/edit/delete students, instructors and courses, assign instructors, set capacity, view reports</td></tr>
+</table>
+
+<h2>Learning objectives (Spec &sect;2) and where each one lives</h2>
+<table>
+  <tr><th style="width:42%">Objective</th><th>Implemented in</th></tr>
+  <tr><td>Design a user-friendly JavaFX interface</td><td><code>src/client/*View.java</code>, <code>ProfileTab</code>, <code>CourseDetailsDialog</code></td></tr>
+  <tr><td>Connect to a relational database using JDBC</td><td><code>src/server/db/DBConnection.java</code> + DAO classes</td></tr>
+  <tr><td>Build a client-server application using TCP sockets</td><td><code>ServerMain</code> (ServerSocket), <code>ServerConnection</code> (Socket)</td></tr>
+  <tr><td>Exchange structured data between clients and the server</td><td><code>src/common/Request.java</code>, <code>Response.java</code></td></tr>
+  <tr><td>Handle multiple client connections concurrently</td><td><code>ServerMain</code> thread pool + one <code>ClientHandler</code> per client</td></tr>
+  <tr><td>Apply validation, exception handling, and synchronization</td><td><code>Validation</code>, <code>BusinessException</code>, <code>EnrollmentDAO.register()</code></td></tr>
+  <tr><td>Integrate separate modules into one working application</td><td>The whole project; proven by the tests in section 13</td></tr>
+</table>
+
+<!-- ======================= 2 ======================= -->
+<h1>2. The big picture &mdash; system architecture</h1>
+<div class="req"><b class="tag">Specification &sect;3:</b> Use a three-layer client-server architecture: Client Application (JavaFX), Application Server (Java), Database (MySQL). <b>The JavaFX client must communicate with the server through sockets. The client must not connect directly to the database. All database operations are performed by the server.</b></div>
+
+<pre>
++------------------- CLIENT (src/client) -------------------+
+|  LoginView -> StudentView / InstructorView / AdminView    |   JavaFX screens
+|        |  button click                                    |
+|        v                                                  |
+|  Async  (background thread, keeps the UI responsive)      |
+|        v                                                  |
+|  ServerConnection  (the ONE socket)                       |
++--------+--------------------------------------------------+
+         |  Request / Response  (src/common)   <- TCP socket, port 5050
++--------v---------------- SERVER (src/server) -------------+
+|  ServerMain    accept() loop + thread pool                |
+|  ClientHandler (one per client) -> checks login / role    |
+|        v                                                  |
+|  DAOs (src/server/db)  JDBC + PreparedStatement           |
++--------+--------------------------------------------------+
+         v  JDBC
+      MySQL  university_db   (database/schema.sql)
+</pre>
+
+<div class="how"><b class="tag">How the project satisfies it:</b> The client and the server are two separate programs (<code>client.ClientMain</code> and <code>server.ServerMain</code>). No file in <code>src/client</code> imports <code>java.sql</code> &mdash; the client physically cannot touch the database. Only the server has the JDBC driver, the database password (<code>db.properties</code>) and the DAO classes.</div>
+
+<p><b>Why this design?</b> If 30 students run the client, they all pass through ONE server. That server is the only place that decides the rules (password correct? course full? is this user allowed?), so it is the single place that can stop two students from taking the last seat.</p>
+
+<!-- ======================= 3 ======================= -->
+<h1>3. Project folder structure</h1>
+<pre>
+OOP-Project/
+ |-- database/
+ |    `-- schema.sql              tables, keys, constraints, sample data
+ |-- src/
+ |    |-- common/                 SHARED by client and server (the "contract")
+ |    |    |-- Protocol.java      names of all operations + default port
+ |    |    |-- Request.java       client -> server message
+ |    |    `-- Response.java      server -> client message
+ |    |-- server/
+ |    |    |-- ServerMain.java    ServerSocket + thread pool + connected users
+ |    |    |-- ClientHandler.java one per client: login, roles, dispatch
+ |    |    |-- PasswordUtil.java  SHA-256 hashing
+ |    |    `-- db/
+ |    |         |-- DBConnection.java     JDBC connections + PreparedStatement helpers
+ |    |         |-- UserDAO.java          login, profile, users CRUD
+ |    |         |-- CourseDAO.java        courses CRUD, search, reports
+ |    |         |-- EnrollmentDAO.java    register / drop / grades (last-seat protection)
+ |    |         |-- AuditDAO.java         bonus: audit log
+ |    |         |-- Validation.java       server-side input checks
+ |    |         `-- BusinessException.java "rule broken" errors shown to the user
+ |    |-- client/
+ |    |    |-- ClientMain.java    JavaFX Application, switches screens by role
+ |    |    |-- ServerConnection.java  the client's only socket
+ |    |    |-- Async.java         runs network calls off the FX thread
+ |    |    |-- Session.java       who is logged in
+ |    |    |-- UI.java            TableView / Alert / form helpers
+ |    |    |-- LoginView.java     login screen
+ |    |    |-- StudentView.java   student dashboard
+ |    |    |-- InstructorView.java instructor dashboard
+ |    |    |-- AdminView.java     admin dashboard
+ |    |    |-- ProfileTab.java    profile (all roles)
+ |    |    `-- CourseDetailsDialog.java  details + registration
+ |    `-- test/
+ |         `-- LastSeatTest.java  10 clients race for 1 seat
+ |-- lib/mysql-connector-j-26.10.0.jar   MySQL JDBC driver
+ |-- db.properties                DB password + port (server only)
+ |-- run.ps1                      compile + run server / client / test
+ |-- .vscode/                     VS Code run configurations
+ |-- README.md, TEAM_PLAN.md
+</pre>
+
+<!-- ======================= 4 ======================= -->
+<h1>4. Database &mdash; <code>database/schema.sql</code></h1>
+<div class="req"><b class="tag">Specification &sect;6:</b> Use JDBC on the server side. The database should contain at least these tables: Users, Students, Instructors, Courses, Enrollments, Grades. Define primary keys and foreign keys. Use suitable data types and constraints. Prevent duplicate registration in the same course. Validate course capacity before confirming registration. Use PreparedStatement to reduce SQL injection risks. Use transactions when multiple database operations must succeed or fail together.</div>
+
+<h2>4.1 The tables</h2>
+<table>
+  <tr><th style="width:16%">Table</th><th style="width:44%">Fields (as in schema.sql)</th><th>Purpose</th></tr>
+  <tr><td><code>users</code></td><td>user_id, username, password_hash, full_name, email, role</td><td>Login details and roles for everyone</td></tr>
+  <tr><td><code>students</code></td><td>student_id, user_id, department, academic_year</td><td>Student-specific info</td></tr>
+  <tr><td><code>instructors</code></td><td>instructor_id, user_id, department</td><td>Instructor-specific info</td></tr>
+  <tr><td><code>courses</code></td><td>course_id, course_name, description, department, schedule, capacity, instructor_id</td><td>Course details, capacity, schedule (needed by the details screen)</td></tr>
+  <tr><td><code>enrollments</code></td><td>enrollment_id, student_id, course_id, enrollment_date, status</td><td>Which student is in which course</td></tr>
+  <tr><td><code>grades</code></td><td>grade_id, enrollment_id, grade, remarks</td><td>Student results</td></tr>
+  <tr><td><code>audit_log</code></td><td>log_id, user_id, action, created_at</td><td>Bonus: admin action history</td></tr>
+</table>
+
+<h2>4.2 Each database requirement and how it is done</h2>
+<table>
+  <tr><th style="width:30%">Requirement</th><th>How it is done</th></tr>
+  <tr><td>Primary keys</td><td>Every table has <code>... INT AUTO_INCREMENT PRIMARY KEY</code></td></tr>
+  <tr><td>Foreign keys</td><td><code>students.user_id &rarr; users</code>, <code>courses.instructor_id &rarr; instructors</code>, <code>enrollments &rarr; students, courses</code>, <code>grades.enrollment_id &rarr; enrollments</code></td></tr>
+  <tr><td>Suitable types &amp; constraints</td><td><code>ENUM('STUDENT','INSTRUCTOR','ADMIN')</code>, <code>CHECK (capacity &gt; 0)</code>, <code>CHECK (grade BETWEEN 0 AND 100)</code>, <code>CHECK (academic_year BETWEEN 1 AND 5)</code>, <code>UNIQUE username</code>, <code>UNIQUE email</code>, <code>DECIMAL(5,2)</code> for grades</td></tr>
+  <tr><td>Prevent duplicate registration</td><td><code>UNIQUE (student_id, course_id)</code> in <code>enrollments</code> &mdash; the database itself refuses a second row; the server also checks first to give a friendly message</td></tr>
+  <tr><td>Validate capacity</td><td>Checked inside a transaction in <code>EnrollmentDAO.register()</code> (section 7.3)</td></tr>
+  <tr><td>PreparedStatement</td><td>All SQL in the DAOs uses <code>?</code> placeholders through <code>DBConnection.query()</code> / <code>update()</code></td></tr>
+  <tr><td>Transactions</td><td><code>EnrollmentDAO.register()</code>, <code>UserDAO.addUser()</code>, <code>UserDAO.updateUser()</code></td></tr>
+  <tr><td>Password security</td><td><code>password_hash CHAR(64)</code> stores SHA-256, never the real password</td></tr>
+  <tr><td>Deleting safely</td><td><code>ON DELETE CASCADE</code>: deleting a user removes their student row, enrollments and grades. <code>ON DELETE SET NULL</code>: deleting an instructor leaves their courses unassigned instead of deleting them</td></tr>
+</table>
+
+<h3>Example from schema.sql</h3>
+<pre><code>CREATE TABLE enrollments (
+    enrollment_id   INT AUTO_INCREMENT PRIMARY KEY,
+    student_id      INT NOT NULL,
+    course_id       INT NOT NULL,
+    enrollment_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    status          ENUM('ENROLLED','DROPPED') NOT NULL DEFAULT 'ENROLLED',
+    UNIQUE (student_id, course_id),                 -- prevents duplicate registration
+    FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
+    FOREIGN KEY (course_id)  REFERENCES courses(course_id)   ON DELETE CASCADE
+);</code></pre>
+
+<h3>Sample data</h3>
+<p>All sample passwords are <code>1234</code>, stored as <code>SHA2('1234',256)</code> &mdash; the same value Java's SHA-256 produces in <code>PasswordUtil</code>.</p>
+<table>
+  <tr><th>Username</th><th>Role</th></tr>
+  <tr><td><code>admin</code></td><td>Admin</td></tr>
+  <tr><td><code>dr.sara</code>, <code>dr.omar</code></td><td>Instructors</td></tr>
+  <tr><td><code>ahmed</code>, <code>mona</code>, <code>youssef</code></td><td>Students</td></tr>
+</table>
+<p>"Computer Networks" has capacity 2, which makes it easy to demo the "course is full" message.</p>
+
+<!-- ======================= 5 ======================= -->
+<h1>5. The contract &mdash; <code>src/common/</code></h1>
+<div class="req"><b class="tag">Specification &sect;7:</b> Use DataInputStream and DataOutputStream, or another documented protocol, to exchange requests and responses. Define a message format that identifies each operation and its required data. Return clear success or failure responses. Example operations: LOGIN, GET_COURSES, REGISTER_COURSE, DROP_COURSE, VIEW_GRADES, ADD_COURSE, UPDATE_GRADE.</div>
+
+<p>These three classes are the only code used by <b>both</b> client and server. In a team, everyone agrees on them on day one; after that each member can work alone.</p>
+
+<h2>5.1 <code>Protocol.java</code> &mdash; the operation names</h2>
+<pre><code>public static final String LOGIN           = "LOGIN";           // args: username, password
+public static final String GET_COURSES     = "GET_COURSES";     // args: searchText
+public static final String REGISTER_COURSE = "REGISTER_COURSE"; // args: courseId
+public static final String DROP_COURSE     = "DROP_COURSE";     // args: courseId
+public static final String VIEW_GRADES     = "VIEW_GRADES";
+public static final String ADD_COURSE      = "ADD_COURSE";      // args: name, description, ...
+public static final String UPDATE_GRADE    = "UPDATE_GRADE";    // args: enrollmentId, grade, remarks
+...  (27 operations in total)
+public static final int DEFAULT_PORT = 5050;</code></pre>
+<p>Using constants instead of typing strings means a typo becomes a <b>compile error</b> instead of a hidden runtime bug.</p>
+
+<h2>5.2 <code>Request.java</code> &mdash; client &rarr; server</h2>
+<pre><code>out.writeUTF(command);              // which operation, e.g. "REGISTER_COURSE"
+out.writeInt(args.size());          // how many arguments
+for (String a : args) out.writeUTF(a);   // each argument, e.g. "2"</code></pre>
+
+<h2>5.3 <code>Response.java</code> &mdash; server &rarr; client</h2>
+<pre><code>out.writeUTF(status);               // "OK" or "ERROR"   &lt;- clear success / failure
+out.writeUTF(message);              // e.g. "Registered successfully"
+out.writeInt(rows.size());          // a table of data
+for (String[] row : rows) {
+    out.writeInt(row.length);
+    for (String v : row) out.writeUTF(v);
+}</code></pre>
+
+<div class="how"><b class="tag">How the project satisfies it:</b> The protocol uses exactly <code>DataInputStream</code> / <code>DataOutputStream</code>. Every message names its operation first, then its data. Every reply starts with <code>OK</code> or <code>ERROR</code> plus a human-readable message. Any result (courses, grades, users, reports) fits the same shape: a list of <code>String[]</code> rows. All operations from the spec's example list exist, plus more.</div>
+
+<!-- ======================= 6 ======================= -->
+<h1>6. The server &mdash; <code>src/server/</code></h1>
+
+<h2>6.1 <code>ServerMain.java</code> &mdash; networking + multithreading</h2>
+<div class="req"><b class="tag">Specification &sect;7 &amp; &sect;8:</b> Use ServerSocket on the server to listen for incoming connections. Allow the server to serve multiple clients simultaneously. Handle each client connection in a separate thread or use an ExecutorService thread pool.</div>
+<pre><code>private static final ExecutorService POOL = Executors.newFixedThreadPool(50);
+
+try (ServerSocket serverSocket = new ServerSocket(port)) {
+    while (true) {
+        Socket socket = serverSocket.accept();          // wait for a client
+        ClientHandler handler = new ClientHandler(socket);
+        CONNECTED.add(handler);
+        POOL.execute(handler);                          // handle it on another thread
+    }
+}</code></pre>
+<div class="how"><b class="tag">How:</b>
+<ul>
+  <li><code>ServerSocket</code> listens on port 5050 (read from <code>db.properties</code>).</li>
+  <li><code>Executors.newFixedThreadPool(50)</code> = the ExecutorService thread pool from the spec.</li>
+  <li>The main thread <b>only</b> accepts; every client gets its own thread, so many clients work at the same time.</li>
+  <li><code>CONNECTED</code> is a thread-safe set (<code>ConcurrentHashMap.newKeySet()</code>) because many threads add/remove at once. It powers the bonus <b>"display connected users"</b>.</li>
+  <li>On start it tests the database connection and prints a clear warning if MySQL is not reachable.</li>
+</ul></div>
+
+<h2>6.2 <code>ClientHandler.java</code> &mdash; one per client, the "brain"</h2>
+<p>Its loop: <b>read a Request &rarr; check it &rarr; call a DAO &rarr; send a Response</b>.</p>
+<pre><code>while (true) {
+    Request request = Request.readFrom(in);   // blocks until the client sends
+    Response response = process(request);     // never throws
+    response.writeTo(out);
+}</code></pre>
+<div class="req"><b class="tag">Specification &sect;7:</b> Return clear success or failure responses. Handle connection errors, invalid requests, and unexpected client disconnections.</div>
+<table>
+  <tr><th style="width:30%">Requirement</th><th>How ClientHandler does it</th></tr>
+  <tr><td>Role-based access</td><td><code>requireRole("ADMIN")</code> on every protected command. A student who sends <code>ADD_COURSE</code> from a hand-made client gets "You are not allowed to do this".</td></tr>
+  <tr><td>Must log in first</td><td>Any command before <code>LOGIN</code> returns "Please log in first".</td></tr>
+  <tr><td>No impersonation</td><td>The student/instructor id is saved in the handler at login. <code>REGISTER_COURSE</code> uses that saved id, never an id sent by the client.</td></tr>
+  <tr><td>Invalid requests</td><td>Unknown command &rarr; "Unknown command"; missing or non-numeric argument &rarr; "Invalid request: ..."</td></tr>
+  <tr><td>Unexpected disconnection</td><td><code>catch (EOFException | SocketException)</code> &rarr; the client is removed from the connected list and the thread ends cleanly.</td></tr>
+  <tr><td>Errors never crash the server</td><td><code>process()</code> turns every exception into an <code>ERROR</code> response: <code>BusinessException</code> (rule broken), <code>SQLException</code> (database), any other <code>RuntimeException</code>.</td></tr>
+  <tr><td>Passwords not logged</td><td><code>Request.toString()</code> hides the arguments of <code>LOGIN</code> and <code>CHANGE_PASSWORD</code>.</td></tr>
+</table>
+
+<h2>6.3 <code>PasswordUtil.java</code></h2>
+<p>Hashes passwords with SHA-256 (<code>MessageDigest</code>) into 64 hex characters &mdash; identical to MySQL's <code>SHA2(text, 256)</code>. This covers the bonus "improved authentication": the database never stores real passwords.</p>
+
+<!-- ======================= 7 ======================= -->
+<h1>7. JDBC layer &mdash; <code>src/server/db/</code></h1>
+<table>
+  <tr><th style="width:22%">File</th><th>What it does</th></tr>
+  <tr><td><code>DBConnection</code></td><td>Reads <code>db.properties</code>, opens connections. Each thread gets its <b>own</b> <code>Connection</code> (a connection must not be shared between threads). Helpers <code>query()</code> and <code>update()</code> always use <b>PreparedStatement</b>.</td></tr>
+  <tr><td><code>UserDAO</code></td><td>Login, profile, change e-mail/password, list/add/edit/delete users, list instructors</td></tr>
+  <tr><td><code>CourseDAO</code></td><td>Search, details, teaching courses, add/edit/delete course, assign instructor, registration report</td></tr>
+  <tr><td><code>EnrollmentDAO</code></td><td>Register, drop, my courses, grades, class list, enter/update grade</td></tr>
+  <tr><td><code>AuditDAO</code></td><td>Records admin actions (bonus audit log)</td></tr>
+  <tr><td><code>Validation</code></td><td>Server re-checks every input (empty fields, e-mail format, password length, year 1&ndash;5, grade 0&ndash;100, capacity &gt; 0). The server never trusts the client.</td></tr>
+  <tr><td><code>BusinessException</code></td><td>"A rule was broken" (course full, wrong password...). Its message is safe to show to the user.</td></tr>
+</table>
+
+<h2>7.1 PreparedStatement (SQL injection protection)</h2>
+<div class="req"><b class="tag">Specification &sect;6:</b> Use PreparedStatement to reduce SQL injection risks.</div>
+<pre><code>static List&lt;String[]&gt; query(Connection c, String sql, Object... params) throws SQLException {
+    try (PreparedStatement ps = c.prepareStatement(sql)) {
+        for (int i = 0; i &lt; params.length; i++) ps.setObject(i + 1, params[i]);  // fill the ?s
+        try (ResultSet rs = ps.executeQuery()) { ... }
+    }
+}
+
+// usage in UserDAO.login():
+DBConnection.query("... WHERE u.username = ? AND u.password_hash = ?",
+                   username, PasswordUtil.hash(password));</code></pre>
+<div class="how"><b class="tag">How:</b> No SQL is ever built by joining user text into a string. A user typing <code>' OR 1=1 --</code> as a username is treated as a plain (wrong) username.</div>
+
+<h2>7.2 Transactions</h2>
+<div class="req"><b class="tag">Specification &sect;6:</b> Use transactions when multiple database operations must succeed or fail together.</div>
+<p><code>UserDAO.addUser()</code> must insert into <code>users</code> <b>and</b> into <code>students</code> (or <code>instructors</code>). If the second insert fails, the first is rolled back, so there is never a "half user":</p>
+<pre><code>c.setAutoCommit(false);            // start transaction
+INSERT INTO users ...              // get the new user_id
+INSERT INTO students ...           // uses that user_id
+c.commit();                        // both succeeded -> save
+// on any SQLException:  c.rollback();   -> neither is saved</code></pre>
+
+<h2>7.3 The most important method: <code>EnrollmentDAO.register()</code></h2>
+<div class="req"><b class="tag">Specification &sect;6 &amp; &sect;8:</b> Prevent duplicate registration. Validate course capacity before confirming registration. Protect shared resources and critical operations. <b>Ensure that two students cannot both register for the final available seat.</b> Use synchronized methods/blocks, locks, or database transactions where appropriate.</div>
+<p><b>The problem:</b> students A and B both see 1 seat left and click Register at the same moment. Without protection both threads pass the check <code>enrolled &lt; capacity</code> and both get inserted &rarr; the course is over capacity.</p>
+<pre><code>private static final Object REGISTRATION_LOCK = new Object();   // one lock for ALL threads
+
+public void register(int studentId, int courseId) throws SQLException, BusinessException {
+    synchronized (REGISTRATION_LOCK) {                 // (1) one thread at a time
+        try (Connection c = DBConnection.get()) {
+            c.setAutoCommit(false);                    // (2) start transaction
+            try {
+                SELECT capacity FROM courses WHERE course_id = ? FOR UPDATE   // lock row
+                already ENROLLED?        -> "You are already registered in this course"
+                enrolled >= capacity?    -> "Sorry, this course is full"
+                INSERT INTO enrollments ...  (or re-activate a DROPPED row)
+                c.commit();                            //  all OK  -> save
+            } catch (SQLException | BusinessException e) {
+                DBConnection.rollback(c);              //  failed  -> undo everything
+                throw e;
+            }
+        }
+    }
+}</code></pre>
+<div class="how"><b class="tag">How &mdash; protected twice:</b>
+<ol>
+  <li><code>synchronized (REGISTRATION_LOCK)</code>: inside this server only one thread can be in the "check seats &rarr; insert" section at a time.</li>
+  <li>A <b>transaction</b> with <code>SELECT ... FOR UPDATE</code>: MySQL locks the course row until commit. This would still protect the data even if two servers used the same database.</li>
+</ol>
+The spec says "synchronized, locks, <b>or</b> database transactions" &mdash; the project uses both. <code>LastSeatTest</code> proves it: 10 students at the same moment &rarr; exactly 1 gets the seat (section 13).</div>
+
+<h3>Other rules in EnrollmentDAO</h3>
+<ul>
+  <li><b>Drop:</b> a student cannot drop a course that already has a grade.</li>
+  <li><b>Update grade:</b> the instructor must teach the course of that enrollment; grade must be 0&ndash;100. Uses <code>INSERT ... ON DUPLICATE KEY UPDATE</code> so the same method enters or updates a grade.</li>
+  <li><b>Class list:</b> an instructor can only see the students of his/her own courses (admin can see all).</li>
+</ul>
+
+<!-- ======================= 8 ======================= -->
+<h1>8. JavaFX client &mdash; <code>src/client/</code></h1>
+
+<h2>8.1 Infrastructure (the parts you do not see)</h2>
+<table>
+  <tr><th style="width:20%">File</th><th style="width:28%">Requirement</th><th>How</th></tr>
+  <tr><td><code>ServerConnection</code></td><td>"Use Socket on the client to connect to the server"</td><td>One <code>Socket</code> for the whole app (Singleton). <code>send()</code> is <code>synchronized</code> so two requests never mix on the socket. If the connection breaks it is closed and the next request reconnects. 15-second timeout so it never waits forever.</td></tr>
+  <tr><td><code>Async</code></td><td><b>"Do not block the JavaFX application thread while waiting for network responses"</b></td><td>The network call runs in a <code>javafx.concurrent.Task</code> on a background daemon thread. When the answer arrives, <code>setOnSucceeded</code> runs on the FX thread and updates the screen. The window never freezes. A wait cursor shows while a request runs.</td></tr>
+  <tr><td><code>Session</code></td><td>Role-based access</td><td>Remembers user id, role, name and student/instructor id after login</td></tr>
+  <tr><td><code>UI</code></td><td>Suggested components</td><td>Builds <code>TableView</code>s, shows <code>Alert</code> info/error/confirm, lays out forms in a <code>GridPane</code></td></tr>
+</table>
+
+<h3>How Async keeps the window responsive</h3>
+<pre><code>Task&lt;Response&gt; task = new Task&lt;&gt;() {
+    protected Response call() throws Exception {
+        return ServerConnection.get().send(request);   // runs on a BACKGROUND thread
+    }
+};
+task.setOnSucceeded(e -&gt; {                             // runs back on the FX thread
+    Response r = task.getValue();
+    if (r.isOk()) onSuccess.accept(r); else UI.error(r.getMessage());
+});
+task.setOnFailed(e -&gt; UI.error(task.getException().getMessage()));  // server down etc.
+new Thread(task).start();</code></pre>
+
+<h2>8.2 The screens</h2>
+<div class="req"><b class="tag">Specification &sect;5:</b> Required screens: Login screen with input validation and role-based access; Dashboard customized for each user role; Course list with search or filtering; Course details showing instructor, schedule, and available seats; Course registration screen with confirmation and error messages; Student profile and academic results screens; Instructor grade-entry screen; Administrator screens for managing users and courses. Suggested components: Stage, Scene, Layout Panes, TableView, TextField, PasswordField, Button, ComboBox, Alert, and event handlers.</div>
+<table>
+  <tr><th style="width:27%">Required screen</th><th style="width:22%">File</th><th>How it is done</th></tr>
+  <tr><td>Login with validation &amp; role-based access</td><td><code>LoginView</code></td><td><code>TextField</code>, <code>PasswordField</code>, <code>Button</code> (Enter = login). Empty fields are refused before sending. Errors show in a red label. After login <code>ClientMain.showDashboard()</code> chooses the dashboard by role.</td></tr>
+  <tr><td>Dashboard per role</td><td><code>StudentView</code>, <code>InstructorView</code>, <code>AdminView</code></td><td>Each returns a <code>TabPane</code> with different tabs; a top bar shows "Welcome, name (ROLE)" and a Logout button</td></tr>
+  <tr><td>Course list with search</td><td><code>StudentView</code> &rarr; Browse Courses</td><td><code>TableView</code> + search <code>TextField</code>; every key typed re-queries the server (live search by name, department or instructor)</td></tr>
+  <tr><td>Course details (instructor, schedule, seats)</td><td><code>CourseDetailsDialog</code></td><td><code>Dialog</code> with course, department, instructor, schedule, available seats (red when full), description. Opened by the Details button or double-click.</td></tr>
+  <tr><td>Registration with confirmation &amp; errors</td><td><code>CourseDetailsDialog.register()</code></td><td>Confirmation <code>Alert</code> "Register in X?" &rarr; success message, or the server's error ("course is full", "already registered")</td></tr>
+  <tr><td>Profile</td><td><code>ProfileTab</code></td><td>Shows username, name, role, department, year (read-only). Only e-mail and password are editable = "permitted profile information".</td></tr>
+  <tr><td>Academic results</td><td><code>StudentView</code> &rarr; Grades &amp; Results</td><td>Table of course, grade, letter (A&ndash;F / Pending), remarks + average</td></tr>
+  <tr><td>Instructor grade entry</td><td><code>InstructorView</code></td><td>Select a course &rarr; its class list appears &rarr; select a student &rarr; type grade + remarks &rarr; Save (grade checked 0&ndash;100)</td></tr>
+  <tr><td>Admin: manage users</td><td><code>AdminView</code> &rarr; Students / Instructors</td><td>Table + filter + Add / Edit / Delete dialogs with validation; delete asks for confirmation</td></tr>
+  <tr><td>Admin: manage courses</td><td><code>AdminView</code> &rarr; Courses</td><td>Add / Edit (instructor chosen from a <code>ComboBox</code>), Assign instructor, View students, Delete</td></tr>
+  <tr><td>Admin: reports</td><td><code>AdminView</code> &rarr; Reports</td><td>Registration summary per course, connected users, audit log, Export to CSV</td></tr>
+</table>
+
+<h3>Suggested JavaFX components &mdash; all used</h3>
+<p><code>Stage</code> &amp; <code>Scene</code> (ClientMain swaps the scene root between login and dashboards), Layout panes (<code>BorderPane</code>, <code>VBox</code>, <code>HBox</code>, <code>GridPane</code>, <code>StackPane</code>, <code>SplitPane</code>, <code>TabPane</code>), <code>TableView</code>, <code>TextField</code>, <code>PasswordField</code>, <code>TextArea</code>, <code>Button</code>, <code>ComboBox</code>, <code>ChoiceDialog</code>, <code>Dialog</code>, <code>Alert</code>, <code>FileChooser</code>, and event handlers (lambdas on <code>setOnAction</code>, selection listeners, text listeners, mouse double-click).</p>
+
+<!-- ======================= 9 ======================= -->
+<h1>9. Roles and features (Spec &sect;4)</h1>
+<p>Every feature goes: <b>screen &rarr; protocol operation &rarr; server method</b>.</p>
+
+<h2>9.1 Student</h2>
+<table>
+  <tr><th style="width:30%">Spec feature</th><th style="width:28%">Screen</th><th style="width:20%">Operation</th><th>Server method</th></tr>
+  <tr><td>Log in and log out</td><td>LoginView / Logout button</td><td>LOGIN, LOGOUT</td><td>UserDAO.login</td></tr>
+  <tr><td>View &amp; update permitted profile info</td><td>Profile tab</td><td>GET_PROFILE, UPDATE_PROFILE, CHANGE_PASSWORD</td><td>UserDAO.getProfile / updateEmail / changePassword</td></tr>
+  <tr><td>Browse courses &amp; details</td><td>Browse Courses, Details dialog</td><td>GET_COURSES, COURSE_DETAILS</td><td>CourseDAO.search / details</td></tr>
+  <tr><td>Register or drop a course</td><td>Register button, My Courses &rarr; Drop</td><td>REGISTER_COURSE, DROP_COURSE</td><td>EnrollmentDAO.register / drop</td></tr>
+  <tr><td>View registered courses, grades, results</td><td>My Courses, Grades &amp; Results</td><td>MY_COURSES, VIEW_GRADES</td><td>EnrollmentDAO.myCourses / grades</td></tr>
+</table>
+
+<h2>9.2 Instructor</h2>
+<table>
+  <tr><th style="width:30%">Spec feature</th><th style="width:28%">Screen</th><th style="width:20%">Operation</th><th>Server method</th></tr>
+  <tr><td>View assigned courses</td><td>Courses &amp; Grades (left table)</td><td>TEACHING_COURSES</td><td>CourseDAO.teachingCourses</td></tr>
+  <tr><td>View enrolled students / class lists</td><td>Right table after selecting a course</td><td>CLASS_LIST</td><td>EnrollmentDAO.classList</td></tr>
+  <tr><td>Enter or update grades</td><td>Grade entry form</td><td>UPDATE_GRADE</td><td>EnrollmentDAO.updateGrade</td></tr>
+  <tr><td>View course enrollment info</td><td>Capacity / Enrolled columns, class-list title</td><td>TEACHING_COURSES</td><td>CourseDAO.teachingCourses</td></tr>
+</table>
+
+<h2>9.3 Administrator</h2>
+<table>
+  <tr><th style="width:30%">Spec feature</th><th style="width:28%">Screen</th><th style="width:20%">Operation</th><th>Server method</th></tr>
+  <tr><td>Create, edit, delete students &amp; instructors</td><td>Students / Instructors tabs</td><td>LIST_USERS, ADD_USER, UPDATE_USER, DELETE_USER</td><td>UserDAO.listUsers / addUser / updateUser / deleteUser</td></tr>
+  <tr><td>Create, update, remove courses</td><td>Courses tab</td><td>ADD_COURSE, UPDATE_COURSE, DELETE_COURSE</td><td>CourseDAO.add / update / delete</td></tr>
+  <tr><td>Assign instructors to courses</td><td>Courses &rarr; Assign instructor (or in the course form)</td><td>ASSIGN_INSTRUCTOR, LIST_INSTRUCTORS</td><td>CourseDAO.assignInstructor</td></tr>
+  <tr><td>Set capacity &amp; manage course info</td><td>Course form</td><td>ADD_COURSE, UPDATE_COURSE</td><td>CourseDAO (capacity cannot drop below current enrolled count)</td></tr>
+  <tr><td>View registration summaries &amp; reports</td><td>Reports tab</td><td>REPORT_SUMMARY</td><td>CourseDAO.reportSummary</td></tr>
+</table>
+
+<!-- ======================= 10 ======================= -->
+<h1>10. One click end-to-end (Spec &sect;9)</h1>
+<div class="req"><b class="tag">Specification &sect;9 &mdash; Example use case:</b> The student logs in through the JavaFX client. The client sends a LOGIN request to the server through a socket. The server validates the credentials using JDBC. The student requests the available course list. The student selects a course and clicks Register. The server checks for duplicate registration and available seats. If all checks pass, the server inserts the enrollment record into the database. The server returns a response and the client updates the screen.</div>
+
+<p>The student clicks <b>Register</b> on "Data Structures". This is exactly what happens in the code:</p>
+<table>
+  <tr><th style="width:6%">#</th><th style="width:22%">Where</th><th>What happens</th></tr>
+  <tr><td>1</td><td><code>StudentView</code></td><td><code>UI.confirm("Register in ...?")</code> &rarr; the student clicks Yes</td></tr>
+  <tr><td>2</td><td><code>Async</code></td><td><code>Async.call(new Request("REGISTER_COURSE", "2"))</code> starts a background thread; the UI stays responsive</td></tr>
+  <tr><td>3</td><td><code>ServerConnection</code></td><td><code>send()</code> writes the bytes to the socket with <code>DataOutputStream</code></td></tr>
+  <tr><td>4</td><td><code>ClientHandler</code> (server)</td><td>This student's own thread reads the request with <code>DataInputStream</code></td></tr>
+  <tr><td>5</td><td><code>ClientHandler</code></td><td><code>requireRole("STUDENT")</code> passes &rarr; calls <code>enrollments.register(roleId, 2)</code> using the id saved at login</td></tr>
+  <tr><td>6</td><td><code>EnrollmentDAO</code></td><td>Lock &rarr; transaction &rarr; duplicate check &rarr; seat check &rarr; INSERT &rarr; COMMIT</td></tr>
+  <tr><td>7</td><td><code>ClientHandler</code></td><td>Sends <code>Response.ok("Registered successfully")</code></td></tr>
+  <tr><td>8</td><td><code>Async</code></td><td>The background thread receives it; <code>onSucceeded</code> runs on the FX thread</td></tr>
+  <tr><td>9</td><td><code>StudentView</code></td><td>An <code>Alert</code> shows the message and the tables refresh (seats left goes down by 1)</td></tr>
+</table>
+<p>If any check fails in step 6, the server rolls back and step 7 sends <code>ERROR</code> with the reason, which the client shows in an error <code>Alert</code>.</p>
+
+<!-- ======================= 11 ======================= -->
+<h1>11. Bonus features (Spec &sect;10)</h1>
+<table>
+  <tr><th style="width:36%">Optional feature</th><th style="width:12%">Status</th><th>How</th></tr>
+  <tr><td>Search and filtering by course, department, or instructor</td><td class="ok">Done</td><td>Live server-side search in Browse Courses / admin Courses (<code>CourseDAO.search</code> with <code>LIKE ?</code>); client-side filter in admin user tables</td></tr>
+  <tr><td>Display currently connected users</td><td class="ok">Done</td><td><code>ServerMain.CONNECTED</code> thread-safe set &rarr; <code>CONNECTED_USERS</code> &rarr; Reports tab</td></tr>
+  <tr><td>Audit log of administrative actions</td><td class="ok">Done</td><td><code>audit_log</code> table + <code>AuditDAO</code>; every admin add/edit/delete/assign is logged; shown in Reports</td></tr>
+  <tr><td>Exportable reports</td><td class="ok">Done</td><td>Reports &rarr; "Export summary to CSV" with <code>FileChooser</code> + <code>PrintWriter</code></td></tr>
+  <tr><td>Password reset and improved authentication</td><td class="ok">Done</td><td>SHA-256 hashing, change password in Profile, admin can set a new password for any user</td></tr>
+  <tr><td>In-app chat between students and instructors</td><td class="todo">Not yet</td><td>Needs the server to <i>push</i> messages to clients without a request (a second socket or a listener thread on the client)</td></tr>
+  <tr><td>Notifications when grades are published</td><td class="todo">Not yet</td><td>Same server-push idea as chat</td></tr>
+</table>
+
+<!-- ======================= 12 ======================= -->
+<h1>12. Team organization &mdash; splitting the work on 4</h1>
+<div class="req"><b class="tag">Specification &sect;11:</b> GUI Developer; Database Developer; Networking Developer; Integration and Testing Developer. Every team member must participate in integration and the final demonstration.</div>
+<p>The split is by <b>layer</b>. The layers talk through a fixed contract (<code>common/</code> + the DAO method names), so each member can work alone after day one.</p>
+<table>
+  <tr><th style="width:22%">Member</th><th style="width:38%">Responsibility</th><th>Files</th></tr>
+  <tr><td><b>1. GUI Developer</b></td><td>All JavaFX screens, navigation, validation, alerts, background calls</td><td><code>src/client/*</code> (except ServerConnection)</td></tr>
+  <tr><td><b>2. Database Developer</b></td><td>Schema, keys, constraints, sample data, DAOs, PreparedStatement, transactions, hashing</td><td><code>database/schema.sql</code>, <code>src/server/db/*</code></td></tr>
+  <tr><td><b>3. Networking Developer</b></td><td>Protocol, ServerSocket, thread pool, ClientHandler, role checks, client socket, disconnects</td><td><code>src/common/*</code>, <code>ServerMain</code>, <code>ClientHandler</code>, <code>client/ServerConnection</code></td></tr>
+  <tr><td><b>4. Integration &amp; Testing</b></td><td>Setup on all PCs, connecting the layers, concurrency test, scenario tests, README, demo</td><td><code>src/test/*</code>, <code>README.md</code>, <code>run.ps1</code>, <code>.vscode/*</code></td></tr>
+</table>
+<h3>Suggested timeline</h3>
+<table>
+  <tr><th style="width:14%">Week</th><th>Everyone</th></tr>
+  <tr><td>1</td><td>Agree on the contract + schema + echo server + login screen layout</td></tr>
+  <tr><td>2</td><td>DAOs + real server + student screens</td></tr>
+  <tr><td>3</td><td>Instructor and admin screens + integration</td></tr>
+  <tr><td>4</td><td>Testing (especially the last seat) + bonus + demo preparation</td></tr>
+</table>
+
+<!-- ======================= 13 ======================= -->
+<h1>13. Testing and verified results</h1>
+<p>The project was compiled, the database was created from <code>schema.sql</code>, the server was started, and the following were run against the real server over sockets.</p>
+
+<h2>13.1 Operation tests (every role)</h2>
+<table>
+  <tr><th style="width:52%">Scenario</th><th>Result</th></tr>
+  <tr><td>Any command before login</td><td class="ok">Refused: "Please log in first"</td></tr>
+  <tr><td>Login with wrong password</td><td class="ok">Refused: "Wrong username or password"</td></tr>
+  <tr><td>Student: browse, search, details, register</td><td class="ok">OK</td></tr>
+  <tr><td>Student registers twice in the same course</td><td class="ok">Refused: "already registered"</td></tr>
+  <tr><td>Student registers in a full course</td><td class="ok">Refused: "Sorry, this course is full"</td></tr>
+  <tr><td>Student drops a course that has a grade</td><td class="ok">Refused</td></tr>
+  <tr><td>Student drops, then registers again</td><td class="ok">OK</td></tr>
+  <tr><td>Student sends ADD_COURSE</td><td class="ok">Refused: "You are not allowed to do this"</td></tr>
+  <tr><td>Profile: invalid e-mail / wrong current password</td><td class="ok">Refused with clear message</td></tr>
+  <tr><td>Instructor views a course that is not his/hers</td><td class="ok">Refused: "You don't teach this course"</td></tr>
+  <tr><td>Instructor enters grade 150 / grades another instructor's student</td><td class="ok">Refused</td></tr>
+  <tr><td>Admin add / duplicate username / edit / delete user</td><td class="ok">OK / refused / OK / OK</td></tr>
+  <tr><td>Admin add / edit / capacity 0 / assign missing instructor / delete course</td><td class="ok">OK / OK / refused / refused / OK</td></tr>
+  <tr><td>Admin reports, connected users, audit log</td><td class="ok">OK</td></tr>
+  <tr><td>Admin deletes own account</td><td class="ok">Refused</td></tr>
+</table>
+
+<h2>13.2 Last-seat concurrency test &mdash; <code>LastSeatTest.java</code></h2>
+<p>Creates a course with capacity 1 and 10 students. 10 threads (each a separate client) log in and wait at a <code>CountDownLatch</code> "starting gate". The gate opens and all 10 send <code>REGISTER_COURSE</code> at the same moment. A thread-safe <code>AtomicInteger</code> counts successes. Test data is deleted afterwards.</p>
+<pre>
+t81435_0: OK   - Registered successfully
+t81435_4: FAIL - Sorry, this course is full
+t81435_8: FAIL - Sorry, this course is full
+   ... (7 more FAIL lines)
+
+PASS: exactly 1 of 10 students got the last seat.
+</pre>
+
+<!-- ======================= 14 ======================= -->
+<h1>14. Full requirements checklist</h1>
+<table>
+  <tr><th style="width:8%">&sect;</th><th style="width:44%">Requirement</th><th style="width:8%"></th><th>Where</th></tr>
+  <tr><td>3</td><td>Client talks to server only through sockets</td><td class="ok">&#10004;</td><td>ServerConnection, ServerMain</td></tr>
+  <tr><td>3</td><td>Client never connects to the database</td><td class="ok">&#10004;</td><td>No <code>java.sql</code> in src/client</td></tr>
+  <tr><td>4</td><td>Student / Instructor / Admin features</td><td class="ok">&#10004;</td><td>Section 9</td></tr>
+  <tr><td>5</td><td>Login with validation and role-based access</td><td class="ok">&#10004;</td><td>LoginView, ClientMain.showDashboard</td></tr>
+  <tr><td>5</td><td>Dashboard per role</td><td class="ok">&#10004;</td><td>StudentView, InstructorView, AdminView</td></tr>
+  <tr><td>5</td><td>Course list with search/filtering</td><td class="ok">&#10004;</td><td>StudentView, AdminView</td></tr>
+  <tr><td>5</td><td>Course details (instructor, schedule, seats)</td><td class="ok">&#10004;</td><td>CourseDetailsDialog</td></tr>
+  <tr><td>5</td><td>Registration with confirmation and errors</td><td class="ok">&#10004;</td><td>CourseDetailsDialog.register</td></tr>
+  <tr><td>5</td><td>Profile and academic results</td><td class="ok">&#10004;</td><td>ProfileTab, StudentView</td></tr>
+  <tr><td>5</td><td>Instructor grade entry</td><td class="ok">&#10004;</td><td>InstructorView</td></tr>
+  <tr><td>5</td><td>Admin user and course management</td><td class="ok">&#10004;</td><td>AdminView</td></tr>
+  <tr><td>6</td><td>JDBC on the server side</td><td class="ok">&#10004;</td><td>server/db</td></tr>
+  <tr><td>6</td><td>The 6 tables with suggested fields</td><td class="ok">&#10004;</td><td>schema.sql</td></tr>
+  <tr><td>6</td><td>Primary and foreign keys</td><td class="ok">&#10004;</td><td>schema.sql</td></tr>
+  <tr><td>6</td><td>Suitable types and constraints</td><td class="ok">&#10004;</td><td>ENUM, CHECK, UNIQUE, DECIMAL</td></tr>
+  <tr><td>6</td><td>Prevent duplicate registration</td><td class="ok">&#10004;</td><td>UNIQUE(student_id, course_id) + register()</td></tr>
+  <tr><td>6</td><td>Validate capacity before registration</td><td class="ok">&#10004;</td><td>EnrollmentDAO.register</td></tr>
+  <tr><td>6</td><td>PreparedStatement</td><td class="ok">&#10004;</td><td>DBConnection.query / update</td></tr>
+  <tr><td>6</td><td>Transactions</td><td class="ok">&#10004;</td><td>register, addUser, updateUser</td></tr>
+  <tr><td>7</td><td>TCP sockets, ServerSocket, Socket</td><td class="ok">&#10004;</td><td>ServerMain, ServerConnection</td></tr>
+  <tr><td>7</td><td>DataInputStream / DataOutputStream protocol</td><td class="ok">&#10004;</td><td>Request, Response</td></tr>
+  <tr><td>7</td><td>Message format identifies operation + data</td><td class="ok">&#10004;</td><td>Protocol, Request</td></tr>
+  <tr><td>7</td><td>Clear success/failure responses</td><td class="ok">&#10004;</td><td>Response OK / ERROR + message</td></tr>
+  <tr><td>7</td><td>Connection errors, invalid requests, disconnections</td><td class="ok">&#10004;</td><td>ClientHandler.run / process, ServerConnection</td></tr>
+  <tr><td>7</td><td>Example operations (LOGIN ... UPDATE_GRADE)</td><td class="ok">&#10004;</td><td>Protocol (27 operations)</td></tr>
+  <tr><td>8</td><td>Serve multiple clients simultaneously</td><td class="ok">&#10004;</td><td>ServerMain</td></tr>
+  <tr><td>8</td><td>Thread per client / ExecutorService</td><td class="ok">&#10004;</td><td>newFixedThreadPool(50) + ClientHandler</td></tr>
+  <tr><td>8</td><td>Don't block the JavaFX thread</td><td class="ok">&#10004;</td><td>Async (Task + background thread)</td></tr>
+  <tr><td>8</td><td>Protect shared resources</td><td class="ok">&#10004;</td><td>synchronized send(), ConcurrentHashMap set, per-thread Connection</td></tr>
+  <tr><td>8</td><td>Two students can't take the last seat</td><td class="ok">&#10004;</td><td>register(): synchronized + FOR UPDATE; LastSeatTest</td></tr>
+  <tr><td>9</td><td>Registration use case end-to-end</td><td class="ok">&#10004;</td><td>Section 10</td></tr>
+  <tr><td>10</td><td>Bonus features</td><td class="ok">5 of 7</td><td>Section 11</td></tr>
+  <tr><td>11</td><td>Team organization</td><td class="ok">&#10004;</td><td>TEAM_PLAN.md, section 12</td></tr>
+</table>
+
+<!-- ======================= 15 ======================= -->
+<h1>15. How to run the project</h1>
+<h2>One-time setup (already done on this laptop)</h2>
+<ol>
+  <li>JDK 25 and JavaFX SDK 27 installed; MySQL 8 service running.</li>
+  <li>MySQL JDBC driver in <code>lib/mysql-connector-j-26.10.0.jar</code>.</li>
+  <li><code>database/schema.sql</code> executed (MySQL Workbench: File &rarr; Open SQL Script &rarr; &#9889;).</li>
+  <li>MySQL password and port (5050) in <code>db.properties</code>.</li>
+</ol>
+
+<h2>Running</h2>
+<p><b>Option A &mdash; terminal</b> (in VS Code: Ctrl+` inside OOP-Project):</p>
+<pre>./run.ps1 server      &lt;- terminal 1, keep it open (it IS the server)
+./run.ps1 client      &lt;- terminal 2 (run again for more users at once)
+./run.ps1 test        &lt;- optional: last-seat test, server must be running</pre>
+<p>If PowerShell refuses the script, run once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code></p>
+<p><b>Option B &mdash; VS Code Run and Debug</b> (Ctrl+Shift+D): start <b>1) Run Server</b>, wait for <code>Server listening on port 5050</code>, then <b>2) Run Client (JavaFX)</b>.</p>
+
+<div class="note"><b>Common problem:</b> "Address already in use" means a server is already running on port 5050 &mdash; close the old one first. Port 5000 is used by Windows on this PC, which is why the project uses 5050.</div>
+
+<h2>Suggested reading order</h2>
+<ol>
+  <li><code>database/schema.sql</code> &mdash; the data</li>
+  <li><code>common/Protocol.java</code> &rarr; <code>Request.java</code> &rarr; <code>Response.java</code> &mdash; the contract</li>
+  <li><code>server/ServerMain.java</code> &rarr; <code>ClientHandler.java</code> &mdash; networking and threads</li>
+  <li><code>server/db/EnrollmentDAO.java</code> &mdash; transactions and the last seat</li>
+  <li><code>client/Async.java</code> &mdash; not blocking the UI</li>
+  <li><code>client/StudentView.java</code> &mdash; a full screen</li>
+</ol>
+<div class="note">These six files cover about 80% of what the TA will ask about in the demo.</div>
+
+</body>
+</html>
