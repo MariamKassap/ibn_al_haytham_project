@@ -1,0 +1,6 @@
+# Copy this file to "db.properties" and put YOUR MySQL password.
+# Only the SERVER reads it (the client never touches the database).
+db.url=jdbc:mysql://localhost:3306/university_db
+db.user=root
+db.password=YOUR_MYSQL_PASSWORD
+server.port=5050

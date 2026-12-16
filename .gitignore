@@ -1,0 +1,6 @@
+# compiled files (run.ps1 makes them again)
+bin/
+*.class
+
+# each person keeps their own MySQL password here (copy db.properties.example)
+db.properties

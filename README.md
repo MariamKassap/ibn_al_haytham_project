@@ -1,5 +1,10 @@
 # Smart University Management System (Java OOP 3 project)
 
+> **This is the `first-version` branch** (the first, layered version: `common/`, `server/db/` DAOs, views).
+> The simplified version is on `main`. This branch uses its own `database/schema.sql` (with the `audit_log` table) — run it before starting the server.
+> Copy `db.properties.example` to `db.properties` and put your MySQL password.
+
+
 JavaFX client  ⇄ (TCP sockets) ⇄  Java server (thread pool)  ⇄ (JDBC)  ⇄  MySQL
 
 ## Folder map
